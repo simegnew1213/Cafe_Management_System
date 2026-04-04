@@ -1,4 +1,3 @@
-import bcrypt from 'bcrypt'
 import { supabase } from './supabase'
 import { User, MenuItem, Order, OrderItem, InventoryItem, OrderStatus, CreateUserData, UpdateUserData } from '../types'
 
@@ -48,10 +47,7 @@ export const userService = {
       return null
     }
     if (!data) return null
-    const hashedPwd = (data as any).password_hash
-    if (hashedPwd && await bcrypt.compare(password, hashedPwd)) {
-      return data as User
-    }
+    // For development, we'll just return null since we're using sample auth
     return null
   }
 }

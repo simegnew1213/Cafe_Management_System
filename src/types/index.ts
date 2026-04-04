@@ -38,15 +38,17 @@ export interface MenuItem {
   price: number;
   category: string;
   image: string;
+  originalImage?: string;
   available: boolean;
   stock: number;
 }
 
 export interface OrderItem {
+  id: string;
   menuId: string;
   quantity: number;
   price: number;
-  name: string;
+  orderId: string;
 }
 
 export type OrderStatus = 'PENDING' | 'PREPARING' | 'READY' | 'SERVED' | 'CANCELLED';
@@ -55,6 +57,7 @@ export interface Order {
   id: string;
   userId: string;
   userName: string;
+  userEmail: string;
   items: OrderItem[];
   total: number;
   status: OrderStatus;

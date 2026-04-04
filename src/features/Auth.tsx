@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../store/useStore';
-import { LogIn, User as UserIcon, Lock, GraduationCap, Monitor, ChefHat, CreditCard, BarChart3 } from 'lucide-react';
+import { LogIn, User as UserIcon, Lock, GraduationCap, Monitor, ChefHat, CreditCard, BarChart3, UserPlus } from 'lucide-react';
 import { Role } from '../types';
 import { toast } from 'sonner';
 
@@ -36,10 +36,12 @@ const roleConfig = {
 };
 
 export const Auth: React.FC = () => {
-  const { setUser, authenticateUser } = useStore();
+  const { setUser, authenticateUser, registerUser } = useStore();
+  const [isSignup, setIsSignup] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role>('STUDENT');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -49,6 +51,7 @@ export const Auth: React.FC = () => {
     try {
       const authenticatedUser = await authenticateUser(email, password);
       if (authenticatedUser) {
+        setSelectedRole(authenticatedUser.role);
         setUser(authenticatedUser);
       } else {
         toast.error('Invalid email or password');
@@ -61,63 +64,86 @@ export const Auth: React.FC = () => {
     }
   };
 
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      const newUser = await registerUser(email, password, name, selectedRole);
+      if (newUser) {
+        setUser(newUser);
+      }
+    } catch (error) {
+      console.error('Signup failed:', error);
+      toast.error('Signup failed. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="max-w-4xl w-full">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-blue-600 text-white mb-6 shadow-lg">
-            <Monitor size={40} />
+    <div className="relative min-h-screen overflow-hidden">
+      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/background.webp')" }} />
+      <div className="absolute inset-0 bg-black/40" />
+
+      <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <div className="max-w-4xl w-full">
+          {/* Page Logo */}
+          <div className="flex justify-center mb-6">
+            <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-xl">
+              <img src="/cafe.jpg" alt="Cafe logo" className="w-full h-full object-cover" />
+            </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">uniCenta Cafe</h1>
-          <p className="text-xl text-gray-600">Debre Birhan University POS System</p>
-          <p className="text-sm text-gray-500 mt-2">Open Source Point of Sale Solution</p>
+
+          {/* Header */}
+          <div className="text-center mb-8 text-white">
+            <h1 className="text-4xl font-bold mb-2">uniCenta Cafe</h1>
+            <p className="text-xl">Debre Birhan University POS System</p>
+            <p className="text-sm mt-2">Open Source Point of Sale Solution</p>
+          </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          {/* Role Selection */}
+        <div className="max-w-md w-full">
           <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Select Your Role</h2>
-            <div className="grid grid-cols-2 gap-4">
-              {Object.entries(roleConfig).map(([role, config]) => {
-                const Icon = config.icon;
-                return (
-                  <button
-                    key={role}
-                    onClick={() => setSelectedRole(role as Role)}
-                    className={`p-4 rounded-xl border-2 transition-all duration-200 ${
-                      selectedRole === role
-                        ? 'border-blue-500 bg-blue-50 shadow-md'
-                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                    }`}
-                  >
-                    <Icon className={`w-8 h-8 mx-auto mb-2 ${
-                      selectedRole === role ? 'text-blue-600' : 'text-gray-500'
-                    }`} />
-                    <h3 className="font-semibold text-sm text-center">{config.title}</h3>
-                  </button>
-                );
-              })}
-            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
+              {isSignup ? 'Sign Up' : 'Sign In'}
+            </h2>
 
-            <div className={`mt-6 p-4 rounded-xl ${roleConfig[selectedRole].bgColor}`}>
-              <div className="flex items-center gap-3">
-                {React.createElement(roleConfig[selectedRole].icon, {
-                  className: 'w-6 h-6 text-current'
-                })}
-                <div>
-                  <h3 className="font-semibold text-gray-900">{roleConfig[selectedRole].title}</h3>
-                  <p className="text-sm text-gray-600">{roleConfig[selectedRole].description}</p>
-                </div>
-              </div>
-            </div>
-          </div>
+            <form onSubmit={isSignup ? handleSignup : handleLogin} className="space-y-6">
+              {isSignup && (
+                <> 
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <div className="relative">
+                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                      <input
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                        placeholder="Enter your full name"
+                      />
+                    </div>
+                  </div>
 
-          {/* Login Form */}
-          <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Sign In</h2>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                    <select
+                      value={selectedRole}
+                      onChange={(e) => setSelectedRole(e.target.value as Role)}
+                      className="w-full py-3 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                    >
+                      <option value="STUDENT">Student</option>
+                      <option value="CASHIER">Cashier</option>
+                      <option value="KITCHEN">Kitchen</option>
+                      <option value="ADMIN">Admin</option>
+                    </select>
+                    <p className="text-xs text-gray-500 mt-1">Choose your account role. Admin role may require special approval.</p>
+                  </div>
+                </>
+              )}
 
-            <form onSubmit={handleLogin} className="space-y-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
                 <div className="relative">
@@ -160,19 +186,28 @@ export const Auth: React.FC = () => {
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    Signing In...
+                    {isSignup ? 'Creating Account...' : 'Signing In...'}
                   </div>
                 ) : (
                   <div className="flex items-center justify-center gap-2">
-                    <LogIn size={20} />
-                    Sign In as {roleConfig[selectedRole].title}
+                    {isSignup ? <UserPlus size={20} /> : <LogIn size={20} />}
+                    {isSignup ? `Sign Up as ${roleConfig[selectedRole].title}` : 'Sign In'}
                   </div>
                 )}
               </button>
             </form>
 
-            <div className="mt-6 text-center">
-              <a href="#" className="text-sm text-blue-600 hover:underline">Forgot your password?</a>
+            <div className="mt-6 text-center space-y-2">
+              <button
+                type="button"
+                onClick={() => setIsSignup(!isSignup)}
+                className="text-sm text-blue-600 hover:underline"
+              >
+                {isSignup ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
+              </button>
+              {!isSignup && (
+                <a href="#" className="block text-sm text-blue-600 hover:underline">Forgot your password?</a>
+              )}
             </div>
           </div>
         </div>

@@ -14,7 +14,6 @@ export const StudentPortal: React.FC = () => {
   const categories = ['All', ...new Set(menu.map(item => item.category))];
 
   const filteredMenu = menu.filter(item =>
-    item.available &&
     item.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
     (activeCategory === 'All' || item.category === activeCategory)
   );
@@ -152,8 +151,13 @@ export const StudentPortal: React.FC = () => {
               >
                 <div className="relative h-48 overflow-hidden">
                   <img
-                    src={item.image}
+                    src={item.image || item.originalImage || '/images/fallback.jpg'}
                     alt={item.name}
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      target.onerror = null;
+                      target.src = item.originalImage || '/images/fallback.jpg';
+                    }}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute top-3 right-3 px-3 py-1 bg-white/90 backdrop-blur rounded-lg text-sm font-bold text-blue-600 shadow-sm">
@@ -176,14 +180,17 @@ export const StudentPortal: React.FC = () => {
                       <Star className="text-yellow-400 fill-current" size={14} />
                       <span className="text-xs text-gray-500">4.{Math.floor(Math.random() * 9) + 1}</span>
                     </div>
-                    <button
-                      onClick={() => addToCart(item.id)}
-                      disabled={!item.available}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:bg-gray-400 transition-colors"
-                    >
-                      <Plus size={16} />
-                      Add
-                    </button>
+                    {item.available ? (
+                      <button
+                        onClick={() => addToCart(item.id)}
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                      >
+                        <Plus size={16} />
+                        Add
+                      </button>
+                    ) : (
+                      <span className="px-3 py-1 text-xs bg-red-100 text-red-600 rounded-full">Unavailable</span>
+                    )}
                   </div>
                 </div>
               </motion.div>

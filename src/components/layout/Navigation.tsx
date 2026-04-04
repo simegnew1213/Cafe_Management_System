@@ -104,8 +104,8 @@ export const Navigation: React.FC<{ activeView: string, setActiveView: (v: strin
           {/* Header */}
           <div className="p-6 border-b border-gray-100 bg-gradient-to-r from-blue-600 to-blue-700">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-blue-600 font-black text-2xl shadow-lg">
-                U
+              <div className="w-12 h-12 rounded-xl overflow-hidden shadow-lg border-2 border-white">
+                <img src="/cafe.jpg" alt="Cafe logo" className="w-full h-full object-cover" />
               </div>
               <div>
                 <h2 className="font-black text-white leading-tight text-lg">uniCenta</h2>
